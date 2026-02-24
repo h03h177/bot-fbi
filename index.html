@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شوبلي • تسوق سعودي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@700&amp;family=Cairo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@700&display=swap');
+        
+        :root {
+            --primary: 59 130 246;
+        }
+        
+        .tail-container {
+            font-family: 'Cairo', system_ui, sans-serif;
+        }
+        
+        .en-font {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .logo-font {
+            font-family: 'Playfair Display', sans-serif;
+        }
+
+        .product-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        }
+
+        .cart-slide {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        
+        .cart-slide.open {
+            transform: translateX(0);
+        }
+
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.5)), url('https://picsum.photos/id/1016/2000/1200') center/cover no-repeat;
+        }
+
+        .star {
+            color: #facc15;
+        }
+        
+        .arabic-numbers {
+            font-family: 'Cairo', sans-serif;
+        }
+    </style>
+</head>
+<body class="tail-container bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen">
+
+    <!-- NAVBAR -->
+    <nav class="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-5">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-green-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold logo-font">ش</div>
+                    <div>
+                        <span id="logoText" class="text-3xl font-bold tracking-tighter logo-font">شوبلي</span>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="hidden md:flex flex-1 max-w-xl mx-8">
+                    <div class="relative w-full">
+                        <input id="searchInput" 
+                               type="text" 
+                               placeholder="ابحث عن سماعات، أحذية، لابتوب..." 
+                               class="w-full bg-zinc-100 dark:bg-zinc-800 border border-transparent focus:border-green-500 rounded-3xl py-3 px-6 pl-14 text-sm focus:outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-6 top-3.5 text-zinc-400"></i>
+                    </div>
+                </div>
+
+                <!-- Right side -->
+                <div class="flex items-center gap-x-6">
+                    <a href="#" onclick="showSection('home')" id="navShop" class="font-medium text-sm hover:text-green-600 transition-colors hidden lg:block">تسوق</a>
+                    <a href="#" onclick="showSection('categories')" id="navCategories" class="font-medium text-sm hover:text-green-600 transition-colors hidden lg:block">الفئات</a>
+                    
+                    <button onclick="toggleWishlist()" class="relative text-xl hover:text-green-600 transition-colors">
+                        <i class="fa-solid fa-heart"></i>
+                        <span id="wishlistCount" class="absolute -top-1 -right-1 text-[10px] bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                    </button>
+                    
+                    <button onclick="toggleCart()" class="relative text-2xl hover:text-green-600 transition-colors">
+                        <i class="fa-solid fa-shopping-bag"></i>
+                        <span id="cartCount" class="absolute -top-1 -right-1 bg-green-600 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    
+                    <!-- Language Switch -->
+                    <button onclick="toggleLanguage()" 
+                            class="flex items-center gap-x-2 bg-white dark:bg-zinc-800 hover:bg-green-50 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 rounded-3xl px-5 py-2 text-sm font-medium transition-all">
+                        <span id="langFlag" class="text-xl">🇸🇦</span>
+                        <span id="langLabel" class="font-semibold">عربي</span>
+                    </button>
+                    
+                    <div class="w-8 h-8 bg-zinc-200 dark:bg-zinc-700 rounded-2xl overflow-hidden cursor-pointer">
+                        <img src="https://picsum.photos/id/64/128/128" alt="user" class="w-full h-full object-cover">
+                    </div>
+                    
+                    <!-- Dark mode -->
+                    <button onclick="toggleDarkMode()" id="themeToggle"
+                            class="text-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile search -->
+        <div class="md:hidden px-6 pb-5">
+            <div class="relative">
+                <input id="mobileSearch" type="text" placeholder="ابحث عن المنتجات..." 
+                       class="w-full bg-zinc-100 dark:bg-zinc-800 border border-transparent focus:border-green-500 rounded-3xl py-3 px-6 pl-14">
+                <i class="fa-solid fa-magnifying-glass absolute left-6 top-3.5 text-zinc-400"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="home" class="hero-bg h-screen flex items-center text-white relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="max-w-lg">
+                <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-5 py-2 rounded-3xl text-sm mb-6">
+                    <span class="bg-yellow-400 text-black text-xs font-bold px-3 py-1 rounded-2xl">جديد</span>
+                    <span id="heroBadge">مجموعة الربيع 2026</span>
+                </div>
+                <h1 id="heroTitle" class="text-7xl font-bold leading-none tracking-tighter logo-font mb-4">
+                    أناقة تتحدث<br>بصوت أعلى
+                </h1>
+                <p id="heroSubtitle" class="text-xl text-white/90 mb-10">
+                    منتجات فاخرة • أسعار لا تُقاوم • توصيل في الرياض والدمام خلال 24 ساعة
+                </p>
+                <div class="flex gap-4">
+                    <button onclick="document.getElementById('productsSection').scrollIntoView({ behavior: 'smooth' })" 
+                            id="shopNowBtn"
+                            class="bg-white text-black font-semibold px-10 py-5 rounded-3xl hover:scale-105 transition-all flex items-center gap-3">
+                        تسوق الآن
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <button onclick="showSection('categories')" 
+                            id="browseBtn"
+                            class="border-2 border-white font-semibold px-8 py-5 rounded-3xl hover:bg-white/10 transition-all">
+                        تصفح الفئات
+                    </button>
+                </div>
+                
+                <div class="mt-16 flex items-center gap-8 text-sm">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-check text-green-400"></i>
+                        <span id="freeShip">توصيل مجاني فوق 300 ر.س</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-check text-green-400"></i>
+                        <span id="returns">إرجاع خلال 30 يوم</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section id="categories" class="py-20 bg-white dark:bg-zinc-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-end mb-10">
+                <div>
+                    <span class="text-green-600 font-semibold text-sm tracking-widest">اكتشف</span>
+                    <h2 id="categoriesTitle" class="text-5xl font-bold tracking-tighter">تسوق حسب الفئة</h2>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                <div onclick="filterByCategory('all')" class="group cursor-pointer">
+                    <div class="aspect-square rounded-3xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 mb-4 relative">
+                        <img src="https://picsum.photos/id/1015/600/600" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <div id="catAll" class="text-2xl font-bold">جميع المنتجات</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div onclick="filterByCategory('electronics')" class="group cursor-pointer">
+                    <div class="aspect-square rounded-3xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 mb-4 relative">
+                        <img src="https://picsum.photos/id/60/600/600" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <div id="catElec" class="text-2xl font-bold">إلكترونيات</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div onclick="filterByCategory('fashion')" class="group cursor-pointer">
+                    <div class="aspect-square rounded-3xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 mb-4 relative">
+                        <img src="https://picsum.photos/id/201/600/600" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <div id="catFashion" class="text-2xl font-bold">أزياء</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div onclick="filterByCategory('home')" class="group cursor-pointer">
+                    <div class="aspect-square rounded-3xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 mb-4 relative">
+                        <img src="https://picsum.photos/id/133/600/600" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <div id="catHome" class="text-2xl font-bold">منزل ومطبخ</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div onclick="filterByCategory('beauty')" class="group cursor-pointer">
+                    <div class="aspect-square rounded-3xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 mb-4 relative">
+                        <img src="https://picsum.photos/id/237/600/600" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <div id="catBeauty" class="text-2xl font-bold">جمال</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div onclick="filterByCategory('sports')" class="group cursor-pointer">
+                    <div class="aspect-square rounded-3xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 mb-4 relative">
+                        <img src="https://picsum.photos/id/251/600/600" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <div id="catSports" class="text-2xl font-bold">رياضة</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUCTS SECTION -->
+    <section id="productsSection" class="py-20 bg-zinc-100 dark:bg-zinc-950">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-4">
+                <h2 id="trendingTitle" class="text-5xl font-bold tracking-tighter">المنتجات الرائجة</h2>
+                
+                <div class="flex items-center gap-2 bg-white dark:bg-zinc-900 rounded-3xl p-1 shadow-sm">
+                    <button onclick="filterByCategory('all')" id="filterAll" 
+                            class="active-filter px-7 py-3 rounded-3xl text-sm font-semibold">الكل</button>
+                    <button onclick="filterByCategory('electronics')" id="filterElec" 
+                            class="px-7 py-3 rounded-3xl text-sm font-semibold">إلكترونيات</button>
+                    <button onclick="filterByCategory('fashion')" id="filterFashion" 
+                            class="px-7 py-3 rounded-3xl text-sm font-semibold">أزياء</button>
+                    <button onclick="filterByCategory('home')" id="filterHome" 
+                            class="px-7 py-3 rounded-3xl text-sm font-semibold">منزل</button>
+                </div>
+            </div>
+
+            <div id="productsGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                <!-- JS populated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- SPECIAL OFFER -->
+    <div class="bg-gradient-to-r from-green-600 to-emerald-600 py-16 text-white">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center gap-12">
+            <div class="flex-1">
+                <div id="offerBadge" class="uppercase tracking-widest text-sm mb-2">هذا الأسبوع فقط</div>
+                <h2 id="offerTitle" class="text-6xl font-bold tracking-tighter leading-none">خصم 40% على<br>جميع السماعات</h2>
+                <button onclick="addDealToCart()" 
+                        id="claimBtn"
+                        class="mt-8 bg-white text-black font-semibold px-10 py-5 rounded-3xl hover:scale-105 transition-all">
+                    احصل على العرض الآن
+                </button>
+            </div>
+            <div class="flex-1 flex justify-center">
+                <img src="https://picsum.photos/id/20/600/600" class="w-96 rounded-3xl shadow-2xl -rotate-12" alt="headphones">
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-zinc-900 text-zinc-400 py-20">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-5 gap-10">
+            <div>
+                <div class="flex items-center gap-x-3 text-white mb-6">
+                    <div class="w-8 h-8 bg-green-600 rounded-2xl flex items-center justify-center text-2xl font-bold logo-font">ش</div>
+                    <span id="footerLogo" class="text-3xl font-bold tracking-tighter logo-font text-white">شوبلي</span>
+                </div>
+                <p class="text-sm">تجربة تسوق سعودية عصرية.<br>مصممة للسرعة والأناقة.</p>
+                <div class="mt-8 text-xs">© 2026 شوبلي • المملكة العربية السعودية</div>
+            </div>
+            <div>
+                <div id="footerShopTitle" class="font-semibold text-white mb-6">تسوق</div>
+                <div class="space-y-3 text-sm">
+                    <div class="hover:text-white cursor-pointer">الجديد</div>
+                    <div class="hover:text-white cursor-pointer">الأكثر مبيعاً</div>
+                    <div class="hover:text-white cursor-pointer">العروض</div>
+                </div>
+            </div>
+            <div>
+                <div id="footerSupportTitle" class="font-semibold text-white mb-6">الدعم</div>
+                <div class="space-y-3 text-sm">
+                    <div class="hover:text-white cursor-pointer">اتصل بنا</div>
+                    <div class="hover:text-white cursor-pointer">سياسة الشحن</div>
+                    <div class="hover:text-white cursor-pointer">الإرجاع</div>
+                    <div class="hover:text-white cursor-pointer">الأسئلة الشائعة</div>
+                </div>
+            </div>
+            <div>
+                <div id="footerCompanyTitle" class="font-semibold text-white mb-6">الشركة</div>
+                <div class="space-y-3 text-sm">
+                    <div class="hover:text-white cursor-pointer">من نحن</div>
+                    <div class="hover:text-white cursor-pointer">الوظائف</div>
+                    <div class="hover:text-white cursor-pointer">المدونة</div>
+                </div>
+            </div>
+            <div>
+                <div id="footerFollow" class="font-semibold text-white mb-6">تابعنا</div>
+                <div class="flex gap-6 text-2xl">
+                    <i class="fa-brands fa-instagram hover:text-white cursor-pointer"></i>
+                    <i class="fa-brands fa-tiktok hover:text-white cursor-pointer"></i>
+                    <i class="fa-brands fa-x-twitter hover:text-white cursor-pointer"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- PRODUCT DETAIL MODAL -->
+    <div id="productModal" class="hidden fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-6">
+        <div class="bg-white dark:bg-zinc-900 max-w-3xl w-full rounded-3xl overflow-hidden">
+            <div class="flex flex-col md:flex-row">
+                <!-- Image -->
+                <div class="md:flex-1 bg-zinc-100 dark:bg-zinc-800 p-10">
+                    <img id="modalImage" class="w-full rounded-2xl" alt="">
+                </div>
+                
+                <!-- Details -->
+                <div class="md:flex-1 p-8 flex flex-col">
+                    <button onclick="closeModal()" class="self-end text-4xl leading-none text-zinc-300 hover:text-zinc-600">×</button>
+                    
+                    <div id="modalCategory" class="text-xs uppercase tracking-widest text-green-600 font-medium"></div>
+                    <div id="modalName" class="text-3xl font-bold mt-2 leading-none"></div>
+                    <div id="modalPrice" class="text-4xl font-semibold mt-4 arabic-numbers"></div>
+                    
+                    <div class="flex items-center gap-1 mt-6">
+                        <span class="text-yellow-400 text-xl">★★★★</span><span class="text-yellow-400 text-xl">☆</span>
+                        <span class="text-xs ml-3 text-zinc-500">(142 تقييم)</span>
+                    </div>
+                    
+                    <div id="modalDesc" class="mt-8 text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">
+                    </div>
+                    
+                    <div class="mt-auto pt-8">
+                        <div class="flex items-center justify-between text-sm mb-6">
+                            <div>الكمية</div>
+                            <div class="flex items-center border border-zinc-300 dark:border-zinc-700 rounded-3xl">
+                                <button onclick="changeModalQty(-1)" class="w-10 h-10 flex items-center justify-center text-2xl font-light">-</button>
+                                <div id="modalQty" class="px-6 font-semibold">1</div>
+                                <button onclick="changeModalQty(1)" class="w-10 h-10 flex items-center justify-center text-2xl font-light">+</button>
+                            </div>
+                        </div>
+                        
+                        <button onclick="addCurrentToCart()" 
+                                class="w-full bg-green-600 hover:bg-green-700 transition-colors text-white py-6 rounded-3xl font-semibold text-lg">
+                            أضف إلى السلة • <span id="modalTotalPrice" class="arabic-numbers"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div id="cartSidebar" class="cart-slide fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-zinc-900 shadow-2xl z-[200] flex flex-col">
+        <div class="p-8 border-b dark:border-zinc-800 flex items-center justify-between">
+            <div id="cartTitle" class="text-2xl font-semibold">سلة التسوق</div>
+            <button onclick="toggleCart()" class="text-4xl leading-none text-zinc-300">×</button>
+        </div>
+        
+        <div id="cartItems" class="flex-1 overflow-auto p-8 space-y-8">
+            <!-- JS -->
+        </div>
+        
+        <div class="p-8 border-t dark:border-zinc-800">
+            <div class="flex justify-between text-sm mb-2">
+                <div class="text-zinc-500">المجموع الفرعي</div>
+                <div id="subtotal" class="font-medium arabic-numbers"></div>
+            </div>
+            <div class="flex justify-between text-sm mb-6">
+                <div class="text-zinc-500">الشحن</div>
+                <div class="text-green-500 font-medium">مجاني</div>
+            </div>
+            
+            <div class="flex justify-between items-center text-xl font-semibold mb-8">
+                <div>الإجمالي</div>
+                <div id="cartTotal" class="arabic-numbers"></div>
+            </div>
+            
+            <button onclick="checkout()" 
+                    class="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white py-6 rounded-3xl font-semibold text-lg active:scale-95 transition-transform">
+                    إتمام الشراء
+            </button>
+            
+            <div onclick="toggleCart()" class="text-center text-xs mt-6 text-zinc-400 hover:text-zinc-600 cursor-pointer">
+                متابعة التسوق
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div id="successModal" class="hidden fixed inset-0 bg-black/70 z-[300] flex items-center justify-center">
+        <div class="bg-white dark:bg-zinc-900 rounded-3xl p-12 max-w-md text-center">
+            <div class="text-7xl mb-6">🎉</div>
+            <div id="successTitle" class="text-3xl font-bold mb-3">شكراً لك!</div>
+            <div id="successMsg" class="text-zinc-500 mb-10">تم تأكيد طلبك بنجاح.<br>سنرسل لك بريداً إلكترونياً قريباً.</div>
+            <button onclick="closeSuccessModal()" 
+                    class="bg-zinc-900 hover:bg-black text-white px-14 py-5 rounded-3xl text-lg font-medium">
+                العودة للتسوق
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Products with Arabic support
+        let products = [
+            { id: 1, name_en: "Sony WH-1000XM5", name_ar: "سوني WH-1000XM5", price: 1499, category_en: "electronics", category_ar: "الإلكترونيات", img: "https://picsum.photos/id/20/600/600", desc_en: "Industry-leading noise canceling wireless headphones...", desc_ar: "سماعات لاسلكية رائدة في إلغاء الضوضاء مع بطارية 30 ساعة وصوت فاخر." },
+            { id: 2, name_en: "Nike Air Max 270", name_ar: "نايكي إير ماكس 270", price: 549, category_en: "fashion", category_ar: "الأزياء", img: "https://picsum.photos/id/201/600/600", desc_en: "Iconic sneakers...", desc_ar: "أحذية رياضية أيقونية مع وسادة قصوى ووحدة هواء." },
+            { id: 3, name_en: "MacBook Air M3", name_ar: "ماك بوك إير M3", price: 4499, category_en: "electronics", category_ar: "الإلكترونيات", img: "https://picsum.photos/id/60/600/600", desc_en: "Supercharged by M3 chip...", desc_ar: "مشحونة بشريحة M3. شاشة Liquid Retina 13 إنش." },
+            { id: 4, name_en: "Le Creuset Dutch Oven", name_ar: "فرن لي كروزيه الهولندي", price: 699, category_en: "home", category_ar: "المنزل والمطبخ", img: "https://picsum.photos/id/133/600/600", desc_en: "Ultimate cast-iron pot...", desc_ar: "القدر الحديدي المثالي للطبخ البطيء." },
+            { id: 5, name_en: "Dyson Supersonic Hair Dryer", name_ar: "دايسون سوبرسونيك مجفف شعر", price: 1699, category_en: "beauty", category_ar: "الجمال", img: "https://picsum.photos/id/237/600/600", desc_en: "Fast drying. No extreme heat...", desc_ar: "تجفيف سريع بدون حرارة شديدة." },
+            { id: 6, name_en: "Yeti Rambler Tumbler", name_ar: "كوب يتي رامبلر", price: 149, category_en: "home", category_ar: "المنزل والمطبخ", img: "https://picsum.photos/id/251/600/600", desc_en: "Keeps drinks cold 24 hours...", desc_ar: "يحافظ على المشروبات باردة 24 ساعة." },
+            { id: 7, name_en: "Adidas Ultraboost 1.0", name_ar: "أديداس ألترابوست", price: 749, category_en: "fashion", category_ar: "الأزياء", img: "https://picsum.photos/id/274/600/600", desc_en: "Legendary running shoes...", desc_ar: "أحذية ركض أسطورية بإرجاع طاقة مذهل." },
+            { id: 8, name_en: "Samsung Galaxy Buds 3", name_ar: "سامسونج جالاكسي بودز 3", price: 599, category_en: "electronics", category_ar: "الإلكترونيات", img: "https://picsum.photos/id/1015/600/600", desc_en: "Active noise cancellation...", desc_ar: "إلغاء ضوضاء نشط ومكالمات واضحة." },
+            { id: 9, name_en: "The Ordinary Skincare Set", name_ar: "مجموعة ذي أورديناري", price: 179, category_en: "beauty", category_ar: "الجمال", img: "https://picsum.photos/id/180/600/600", desc_en: "Complete skincare routine...", desc_ar: "روتين كامل للعناية بالبشرة للمبتدئين." },
+            { id: 10, name_en: "Wilson Pro Staff Tennis Racket", name_ar: "مضرب تنس ويلسون", price: 999, category_en: "sports", category_ar: "الرياضة", img: "https://picsum.photos/id/251/600/600", desc_en: "Used by professionals...", desc_ar: "مستخدم من قبل المحترفين." }
+        ]
+
+        let cart = []
+        let currentProduct = null
+        let modalQty = 1
+        let currentFilter = 'all'
+        let currentLang = 'ar'   // Default Saudi Arabic
+
+        const translations = {
+            en: {
+                logo: "Shoply",
+                searchPlaceholder: "Search headphones, sneakers, laptops...",
+                heroBadge: "Spring Collection 2026",
+                heroTitle: "Style that<br>speaks louder",
+                heroSubtitle: "Premium products. Unbeatable prices. Delivered in 24 hours to Riyadh & Dammam",
+                shopNowBtn: "Shop Now",
+                browseBtn: "Browse Categories",
+                freeShip: "Free shipping over SAR 300",
+                returns: "30-day returns",
+                categoriesTitle: "Shop by category",
+                trendingTitle: "Trending Products",
+                offerBadge: "THIS WEEK ONLY",
+                offerTitle: "Get 40% off<br>on all headphones",
+                claimBtn: "Claim Deal Now",
+                catAll: "All Products",
+                catElec: "Electronics",
+                catFashion: "Fashion",
+                catHome: "Home & Kitchen",
+                catBeauty: "Beauty",
+                catSports: "Sports",
+                filterAll: "All",
+                filterElec: "Electronics",
+                filterFashion: "Fashion",
+                filterHome: "Home",
+                cartTitle: "Your Cart",
+                subtotalLabel: "Subtotal",
+                totalLabel: "Total",
+                checkoutBtn: "Proceed to Checkout",
+                successTitle: "Thank you!",
+                successMsg: "Your order has been placed successfully. We'll send you an email shortly.",
+                backToShop: "Back to Shop",
+                footerLogo: "Shoply",
+                footerShop: "Shop",
+                footerSupport: "Support",
+                footerCompany: "Company",
+                footerFollow: "Follow us"
+            },
+            ar: {
+                logo: "شوبلي",
+                searchPlaceholder: "ابحث عن سماعات، أحذية، لابتوب...",
+                heroBadge: "مجموعة الربيع 2026",
+                heroTitle: "أناقة تتحدث<br>بصوت أعلى",
+                heroSubtitle: "منتجات فاخرة • أسعار لا تُقاوم • توصيل في الرياض والدمام خلال 24 ساعة",
+                shopNowBtn: "تسوق الآن",
+                browseBtn: "تصفح الفئات",
+                freeShip: "توصيل مجاني فوق 300 ر.س",
+                returns: "إرجاع خلال 30 يوم",
+                categoriesTitle: "تسوق حسب الفئة",
+                trendingTitle: "المنتجات الرائجة",
+                offerBadge: "هذا الأسبوع فقط",
+                offerTitle: "خصم 40% على<br>جميع السماعات",
+                claimBtn: "احصل على العرض الآن",
+                catAll: "جميع المنتجات",
+                catElec: "إلكترونيات",
+                catFashion: "أزياء",
+                catHome: "منزل ومطبخ",
+                catBeauty: "جمال",
+                catSports: "رياضة",
+                filterAll: "الكل",
+                filterElec: "إلكترونيات",
+                filterFashion: "أزياء",
+                filterHome: "منزل",
+                cartTitle: "سلة التسوق",
+                subtotalLabel: "المجموع الفرعي",
+                totalLabel: "الإجمالي",
+                checkoutBtn: "إتمام الشراء",
+                successTitle: "شكراً لك!",
+                successMsg: "تم تأكيد طلبك بنجاح.<br>سنرسل لك بريداً إلكترونياً قريباً.",
+                backToShop: "العودة للتسوق",
+                footerLogo: "شوبلي",
+                footerShop: "تسوق",
+                footerSupport: "الدعم",
+                footerCompany: "الشركة",
+                footerFollow: "تابعنا"
+            }
+        }
+
+        function formatPrice(price) {
+            let num = price.toLocaleString('en-US')
+            if (currentLang === 'ar') {
+                num = num.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d])
+                return `${num} ر.س`
+            }
+            return `SAR ${num}`
+        }
+
+        function updateAllTexts() {
+            const t = translations[currentLang]
+            
+            document.getElementById('logoText').textContent = t.logo
+            document.getElementById('searchInput').placeholder = t.searchPlaceholder
+            document.getElementById('mobileSearch').placeholder = t.searchPlaceholder
+            document.getElementById('heroBadge').textContent = t.heroBadge
+            document.getElementById('heroTitle').innerHTML = t.heroTitle
+            document.getElementById('heroSubtitle').textContent = t.heroSubtitle
+            document.getElementById('shopNowBtn').textContent = t.shopNowBtn
+            document.getElementById('browseBtn').textContent = t.browseBtn
+            document.getElementById('freeShip').textContent = t.freeShip
+            document.getElementById('returns').textContent = t.returns
+            document.getElementById('categoriesTitle').textContent = t.categoriesTitle
+            document.getElementById('trendingTitle').textContent = t.trendingTitle
+            document.getElementById('offerBadge').textContent = t.offerBadge
+            document.getElementById('offerTitle').innerHTML = t.offerTitle
+            document.getElementById('claimBtn').textContent = t.claimBtn
+            
+            document.getElementById('catAll').textContent = t.catAll
+            document.getElementById('catElec').textContent = t.catElec
+            document.getElementById('catFashion').textContent = t.catFashion
+            document.getElementById('catHome').textContent = t.catHome
+            document.getElementById('catBeauty').textContent = t.catBeauty
+            document.getElementById('catSports').textContent = t.catSports
+            
+            document.getElementById('filterAll').textContent = t.filterAll
+            document.getElementById('filterElec').textContent = t.filterElec
+            document.getElementById('filterFashion').textContent = t.filterFashion
+            document.getElementById('filterHome').textContent = t.filterHome
+            
+            document.getElementById('cartTitle').textContent = t.cartTitle
+            document.getElementById('successTitle').textContent = t.successTitle
+            document.getElementById('successMsg').innerHTML = t.successMsg
+            document.querySelector('#successModal button').textContent = t.backToShop
+            
+            document.getElementById('navShop').textContent = t.footerShop
+            document.getElementById('navCategories').textContent = t.categoriesTitle
+            document.getElementById('footerLogo').textContent = t.footerLogo
+            document.getElementById('footerShopTitle').textContent = t.footerShop
+            document.getElementById('footerSupportTitle').textContent = t.footerSupport
+            document.getElementById('footerCompanyTitle').textContent = t.footerCompany
+            document.getElementById('footerFollow').textContent = t.footerFollow
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang
+            document.documentElement.lang = lang
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+            
+            // Font switch
+            if (lang === 'ar') {
+                document.body.classList.add('tail-container')
+                document.body.classList.remove('en-font')
+            } else {
+                document.body.classList.add('en-font')
+                document.body.classList.remove('tail-container')
+            }
+            
+            // Update flag & label
+            document.getElementById('langFlag').textContent = lang === 'ar' ? '🇸🇦' : '🇬🇧'
+            document.getElementById('langLabel').textContent = lang === 'ar' ? 'عربي' : 'EN'
+            
+            updateAllTexts()
+            renderProducts(getFilteredProducts())
+            renderCart() // refresh cart texts
+        }
+
+        function toggleLanguage() {
+            const newLang = currentLang === 'ar' ? 'en' : 'ar'
+            setLanguage(newLang)
+        }
+
+        function getFilteredProducts() {
+            if (currentFilter === 'all') return products
+            return products.filter(p => p[`category_${currentLang}`] === (currentFilter === 'all' ? '' : 
+                currentFilter === 'electronics' ? 'الإلكترونيات' : 
+                currentFilter === 'fashion' ? 'الأزياء' : 
+                currentFilter === 'home' ? 'المنزل والمطبخ' : 
+                currentFilter === 'beauty' ? 'الجمال' : 'الرياضة'))
+        }
+
+        function renderProducts(filtered) {
+            const container = document.getElementById('productsGrid')
+            container.innerHTML = ''
+            
+            filtered.forEach(product => {
+                const name = product[`name_${currentLang}`]
+                const category = product[`category_${currentLang}`]
+                
+                const cardHTML = `
+                    <div class="product-card bg-white dark:bg-zinc-900 rounded-3xl overflow-hidden border border-transparent hover:border-zinc-200 dark:hover:border-zinc-700">
+                        <div class="relative">
+                            <img src="${product.img}" class="w-full aspect-square object-cover">
+                            <div onclick="addToCart(${product.id}); event.stopImmediatePropagation()" 
+                                 class="absolute top-4 right-4 bg-white dark:bg-zinc-800 shadow-md w-10 h-10 rounded-2xl flex items-center justify-center cursor-pointer hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-cart-plus text-green-600"></i>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="text-xs uppercase text-green-600 font-medium">${category}</div>
+                            <div onclick="showProductModal(${product.id})" class="font-semibold text-lg leading-tight mt-2 cursor-pointer hover:text-green-600 transition-colors line-clamp-2">
+                                ${name}
+                            </div>
+                            <div class="mt-4 flex justify-between items-end">
+                                <div>
+                                    <span class="text-3xl font-semibold arabic-numbers">${formatPrice(product.price)}</span>
+                                </div>
+                                <button onclick="addToCart(${product.id}); event.stopImmediatePropagation()" 
+                                        class="bg-zinc-900 text-white text-sm px-6 py-3 rounded-3xl font-medium hover:bg-black transition-colors">
+                                    أضف
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `
+                container.innerHTML += cardHTML
+            })
+        }
+
+        function filterByCategory(cat) {
+            currentFilter = cat
+            // Highlight active filter
+            document.querySelectorAll('#productsSection button').forEach(btn => {
+                btn.classList.remove('bg-green-600', 'text-white', 'active-filter')
+                if ((cat === 'all' && btn.id === 'filterAll') ||
+                    (cat === 'electronics' && btn.id === 'filterElec') ||
+                    (cat === 'fashion' && btn.id === 'filterFashion') ||
+                    (cat === 'home' && btn.id === 'filterHome')) {
+                    btn.classList.add('bg-green-600', 'text-white', 'active-filter')
+                }
+            })
+            renderProducts(getFilteredProducts())
+        }
+
+        function showProductModal(id) {
+            currentProduct = products.find(p => p.id === id)
+            if (!currentProduct) return
+            modalQty = 1
+            
+            document.getElementById('modalImage').src = currentProduct.img
+            document.getElementById('modalCategory').textContent = currentProduct[`category_${currentLang}`].toUpperCase()
+            document.getElementById('modalName').textContent = currentProduct[`name_${currentLang}`]
+            document.getElementById('modalPrice').innerHTML = formatPrice(currentProduct.price)
+            document.getElementById('modalDesc').textContent = currentProduct[`desc_${currentLang}`]
+            updateModalTotal()
+            
+            const modal = document.getElementById('productModal')
+            modal.classList.remove('hidden')
+            modal.classList.add('flex')
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('productModal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+
+        function changeModalQty(change) {
+            modalQty = Math.max(1, modalQty + change)
+            updateModalTotal()
+        }
+
+        function updateModalTotal() {
+            if (!currentProduct) return
+            document.getElementById('modalQty').textContent = modalQty
+            document.getElementById('modalTotalPrice').innerHTML = formatPrice(currentProduct.price * modalQty)
+        }
+
+        function addCurrentToCart() {
+            if (!currentProduct) return
+            for (let i = 0; i < modalQty; i++) addToCart(currentProduct.id, false)
+            closeModal()
+            toggleCart()
+        }
+
+        function addToCart(id, showToast = true) {
+            const product = products.find(p => p.id === id)
+            if (!product) return
+            
+            const existing = cart.find(item => item.id === id)
+            if (existing) {
+                existing.quantity++
+            } else {
+                cart.push({ ...product, quantity: 1 })
+            }
+            
+            localStorage.setItem('shoplyCart', JSON.stringify(cart))
+            updateCartCount()
+            
+            if (showToast) {
+                showToastMessage(currentLang === 'ar' ? `تم إضافة ${product[`name_${currentLang}`]} إلى السلة` : `Added ${product.name_en} to cart`)
+            }
+        }
+
+        function showToastMessage(msg) {
+            const toast = document.createElement('div')
+            toast.style.cssText = `position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#18181b;color:white;padding:16px 24px;border-radius:9999px;font-size:15px;box-shadow:0 25px 50px -12px rgb(0 0 0 / 0.4);z-index:9999;display:flex;align-items:center;gap:12px;`
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-green-400"></i> ${msg}`
+            document.body.appendChild(toast)
+            setTimeout(() => { toast.style.transition='all 0.4s'; toast.style.opacity='0'; toast.style.transform='translate(-50%,20px)'; setTimeout(()=>toast.remove(),400) }, 2200)
+        }
+
+        function updateCartCount() {
+            let count = cart.reduce((sum, item) => sum + item.quantity, 0)
+            document.getElementById('cartCount').textContent = count
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems')
+            container.innerHTML = ''
+            
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-center py-20"><div class="text-6xl mb-6">🛍️</div><div class="font-medium text-xl">${currentLang==='ar'?'سلة التسوق فارغة':'Your cart is empty'}</div></div>`
+                document.getElementById('subtotal').innerHTML = formatPrice(0)
+                document.getElementById('cartTotal').innerHTML = formatPrice(0)
+                return
+            }
+            
+            let subtotal = 0
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity
+                subtotal += itemTotal
+                
+                const div = document.createElement('div')
+                div.className = "flex gap-5"
+                div.innerHTML = `
+                    <div class="w-20 h-20 bg-zinc-100 dark:bg-zinc-800 rounded-2xl overflow-hidden flex-shrink-0">
+                        <img src="${item.img}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-medium leading-tight">${item[`name_${currentLang}`]}</div>
+                        <div class="flex justify-between items-center mt-6">
+                            <div class="flex items-center border dark:border-zinc-700 rounded-3xl">
+                                <button onclick="changeCartQty(${index}, -1)" class="w-8 h-8 flex items-center justify-center text-lg font-light">-</button>
+                                <div class="px-5 font-semibold">${item.quantity}</div>
+                                <button onclick="changeCartQty(${index}, 1)" class="w-8 h-8 flex items-center justify-center text-lg font-light">+</button>
+                            </div>
+                            <div class="font-semibold arabic-numbers">${formatPrice(itemTotal)}</div>
+                        </div>
+                    </div>
+                    <button onclick="removeFromCart(${index})" class="text-red-400 hover:text-red-600 text-xl"><i class="fa-solid fa-trash"></i></button>
+                `
+                container.appendChild(div)
+            })
+            
+            document.getElementById('subtotal').innerHTML = formatPrice(subtotal)
+            document.getElementById('cartTotal').innerHTML = formatPrice(subtotal)
+        }
+
+        function changeCartQty(index, change) {
+            cart[index].quantity += change
+            if (cart[index].quantity < 1) cart.splice(index, 1)
+            localStorage.setItem('shoplyCart', JSON.stringify(cart))
+            renderCart()
+            updateCartCount()
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1)
+            localStorage.setItem('shoplyCart', JSON.stringify(cart))
+            renderCart()
+            updateCartCount()
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar')
+            renderCart()
+            sidebar.classList.toggle('open')
+        }
+
+        function checkout() {
+            if (cart.length === 0) return
+            document.getElementById('cartSidebar').classList.remove('open')
+            setTimeout(() => {
+                document.getElementById('successModal').classList.remove('hidden')
+                document.getElementById('successModal').classList.add('flex')
+                cart = []
+                localStorage.setItem('shoplyCart', JSON.stringify(cart))
+                updateCartCount()
+            }, 600)
+        }
+
+        function closeSuccessModal() {
+            const m = document.getElementById('successModal')
+            m.classList.add('hidden')
+            m.classList.remove('flex')
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark')
+            const icon = document.getElementById('themeToggle')
+            icon.innerHTML = document.documentElement.classList.contains('dark') ? `<i class="fa-solid fa-sun"></i>` : `<i class="fa-solid fa-moon"></i>`
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light')
+        }
+
+        function toggleWishlist() {
+            showToastMessage(currentLang === 'ar' ? 'تمت الإضافة إلى المفضلة ❤️' : 'Added to wishlist ❤️')
+        }
+
+        function showSection(section) {
+            if (section === 'home') window.scrollTo({ top: 0, behavior: 'smooth' })
+            else if (section === 'categories') document.getElementById('categories').scrollIntoView({ behavior: 'smooth' })
+        }
+
+        function addDealToCart() {
+            addToCart(1)
+            showToastMessage(currentLang === 'ar' ? 'تم إضافة العرض! 🎉' : 'Deal added! 🎉')
+        }
+
+        function setupSearch() {
+            const performSearch = (query) => {
+                if (!query) {
+                    renderProducts(getFilteredProducts())
+                    return
+                }
+                const q = query.toLowerCase()
+                const filtered = products.filter(p => 
+                    p[`name_${currentLang}`].toLowerCase().includes(q) ||
+                    p[`desc_${currentLang}`].toLowerCase().includes(q)
+                )
+                renderProducts(filtered)
+            }
+            
+            document.getElementById('searchInput').addEventListener('keyup', e => performSearch(e.target.value))
+            document.getElementById('mobileSearch').addEventListener('keyup', e => performSearch(e.target.value))
+        }
+
+        function initialize() {
+            // Load cart
+            const saved = localStorage.getItem('shoplyCart')
+            if (saved) cart = JSON.parse(saved)
+            
+            // Default to Arabic (Saudi)
+            setLanguage('ar')
+            
+            // Render products
+            renderProducts(products)
+            
+            // Search & keyboard
+            setupSearch()
+            
+            document.addEventListener('keydown', e => {
+                if (e.key === "Escape") {
+                    if (!document.getElementById('productModal').classList.contains('hidden')) closeModal()
+                    else if (document.getElementById('cartSidebar').classList.contains('open')) toggleCart()
+                    else if (!document.getElementById('successModal').classList.contains('hidden')) closeSuccessModal()
+                }
+            })
+            
+            // Saved theme
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark')
+                document.getElementById('themeToggle').innerHTML = `<i class="fa-solid fa-sun"></i>`
+            }
+            
+            updateCartCount()
+            
+            console.log('%c✅ شوبلي جاهزة! متجر سعودي كامل بالعربية والإنجليزية مع زر تبديل اللغة', 'color:#10b981; font-family:Cairo')
+        }
+
+        window.onload = initialize
+    </script>
+</body>
+</html>
